@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <link href="/bootstrap.min.css" rel="stylesheet">
+    <link href="/vendor/be-vietnam-pro/local.css" rel="stylesheet">
+    <link href="/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="/css/khach-hang.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="/">HỆ THỐNG CRM NỘI BỘ</a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="/"><i class="fa-solid fa-house-chimney me-1"></i>Màn hình chính</a>
+            <a class="nav-link active" href="/khach-hang"><i class="fa-solid fa-users me-1"></i>Quản lý Khách Hàng</a>
+        </div>
+        <div class="navbar-clock">
+            <div class="clock-display">
+                <i class="fa-regular fa-clock"></i>
+                <div>
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">--/--/----</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4">
+
+    <div class="d-flex align-items-center justify-content-end gap-2 mb-4 flex-wrap">
+        <button type="button" class="btn btn-success fw-bold px-4" id="btnThemKhachHangTop" onclick="moFormAddCustomer()">
+            <i class="fa-solid fa-user-plus me-2"></i>Thêm khách hàng
+        </button>
+        <button class="btn btn-outline-primary fw-bold px-4" onclick="moModalImport()">
+            <i class="fa-solid fa-file-import me-2"></i>Import Excel
+        </button>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- ========== BẢNG DỮ LIỆU (FULL WIDTH) ========== -->
+        <div id="tableCol" class="col-md-12">
+
+            <!-- BẢNG VIP + ACCORDION LỊCH SỬ -->
+            <div class="card border-0 shadow-sm rounded p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                    <div>
+                        <h5 class="section-title mb-1">
+                            <i class="fa-solid fa-building-user"></i>Danh sách khách hàng
+                        </h5>
+                        <small class="text-muted" style="font-size:0.75rem;">Mỗi khách hàng hoặc cơ quan được hiển thị trên một dòng</small>
+                    </div>
+                    <div class="customer-search-actions">
+                        <input type="text" id="searchVip" class="form-control form-control-sm search-input"
+                               placeholder="Tìm theo tên hoặc SĐT... Nhấn Enter để tìm"
+                               value="<%= keyword %>">
+                        <a class="search-home-btn" href="/khach-hang?page=1&limit=<%= limit %>"
+                           title="Về trang đầu" aria-label="Về trang đầu">
+                            <i class="fa-solid fa-house"></i>
+                        </a>
+                    </div>
+                </div>
+                <%- include('partials/vip-table', {
+                    listKhachHangGrouped,
+                    listKhachHang,
+                    listChucVu,
+                    page,
+                    limit,
+                    totalPages,
+                    totalFilteredKhachHang,
+                    keyword,
+                    chucVu
+                }) %>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<!-- ===== COMMAND PALETTE ===== -->
+<div id="cmdOverlay" onclick="closeCmdPalette(event)">
+    <div id="cmdBox">
+        <input id="cmdInput" type="text"
+               placeholder="🔍  Tìm VIP, doanh nghiệp, hoặc gõ lệnh..."
+               autocomplete="off"
+               oninput="cmdSearch(this.value)"
+               onkeydown="cmdKeyNav(event)">
+        <div id="cmdResults"></div>
+        <div id="cmdFooter">
+            <span class="cmd-hint"><kbd>↑</kbd><kbd>↓</kbd> Điều hướng</span>
+            <span class="cmd-hint"><kbd>Enter</kbd> Chọn</span>
+            <span class="cmd-hint"><kbd>Esc</kbd> Đóng</span>
+            <span class="cmd-hint"><kbd>Ctrl</kbd>+<kbd>K</kbd> Mở/Đóng</span>
+        </div>
+    </div>
+</div>
+
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/js/khach-hang.js"></script>
+
+<%- include('partials/modals', { listChucVu }) %>

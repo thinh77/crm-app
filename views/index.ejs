@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRM</title>
+    <link href="/bootstrap.min.css" rel="stylesheet">
+    <link href="/vendor/be-vietnam-pro/local.css" rel="stylesheet">
+    <link href="/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="/css/dashboard.css" rel="stylesheet">
+</head>
+<body>
+<% const birthdaysToday = birthdays.filter(item => item.days_left === 0); %>
+<% const birthdaysUpcoming = birthdays.filter(item => item.days_left > 0); %>
+<% const anniversariesToday = anniversaries.filter(item => item.days_left === 0); %>
+<% const anniversariesUpcoming = anniversaries.filter(item => item.days_left > 0); %>
+<% const parseDateValue = (value) => {
+    if (!value) return null;
+    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+    const raw = String(value).trim();
+    const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+    const vnMatch = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if (vnMatch) return new Date(Number(vnMatch[3]), Number(vnMatch[2]) - 1, Number(vnMatch[1]));
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+}; %>
+<% const eventDay = (value) => {
+    const date = parseDateValue(value);
+    return date ? date.getDate() : '--';
+}; %>
+<% const eventMonth = (value) => {
+    const date = parseDateValue(value);
+    return date ? date.getMonth() + 1 : '--';
+}; %>
+<% const formatDateValue = (value) => {
+    const date = parseDateValue(value);
+    return date ? date.toLocaleDateString('vi-VN') : '---';
+}; %>
+<% const eventsToday = [
+    ...anniversariesToday.map(item => ({ type: 'company', title: item.ten_khach_hang, subtitle: 'Kỷ niệm ngày thành lập' })),
+    ...birthdaysToday.map(item => ({ type: 'vip', title: item.ho_ten, subtitle: item.ten_khach_hang || 'Chưa có doanh nghiệp' }))
+]; %>
+<% const totalNotifications = birthdays.length + anniversaries.length; %>
+
+<nav class="navbar navbar-expand-lg">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand fw-bold" href="/">HỆ THỐNG CRM NỘI BỘ</a>
+        <div class="navbar-nav">
+            <a class="nav-link active" href="/"><i class="fa-solid fa-house-chimney me-1"></i>Màn hình chính</a>
+            <a class="nav-link" href="/khach-hang"><i class="fa-solid fa-users me-1"></i>Quản lý Khách Hàng</a>
+        </div>
+        <div class="navbar-clock">
+            <div class="clock-display">
+                <i class="fa-regular fa-clock"></i>
+                <div>
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">--/--/----</div>
+                </div>
+            </div>
+            <div class="notification-wrap" id="notificationWrap">
+                <button type="button"
+                        class="notification-bell <%= eventsToday.length > 0 ? 'has-today' : '' %>"
+                        id="notificationBell"
+                        onclick="toggleDashboardNotifications(event)"
+                        title="Thông báo sinh nhật và ngày thành lập"
+                        aria-label="Mở thông báo">
+                    <i class="fa-solid fa-bell"></i>
+                    <% if (totalNotifications > 0) { %>
+                        <span class="notification-count"><%= totalNotifications > 99 ? '99+' : totalNotifications %></span>
+                    <% } %>
+                </button>
+                <div class="notification-panel" id="notificationPanel">
+                    <div class="notification-header"><i class="fa-solid fa-bell me-2"></i>Thông báo sự kiện</div>
+                    <% if (totalNotifications === 0) { %>
+                        <div class="notification-empty">Không có sinh nhật hoặc ngày thành lập trong 7 ngày tới.</div>
+                    <% } %>
+                    <% if (eventsToday.length > 0) { %>
+                        <div class="notification-group-title">Hôm nay</div>
+                        <% eventsToday.forEach(event => { %>
+                            <div class="notification-item today">
+                                <div class="notification-item-icon">
+                                    <i class="fa-solid <%= event.type === 'vip' ? 'fa-cake-candles' : 'fa-building' %>"></i>
+                                </div>
+                                <div>
+                                    <strong><%= event.title %></strong>
+                                    <span><%= event.type === 'vip' ? 'Sinh nhật · ' + event.subtitle : event.subtitle %></span>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                    <% if (anniversariesUpcoming.length + birthdaysUpcoming.length > 0) { %>
+                        <div class="notification-group-title">Trong 7 ngày tới</div>
+                        <% anniversariesUpcoming.forEach(item => { %>
+                            <div class="notification-item">
+                                <div class="notification-item-icon"><i class="fa-solid fa-building"></i></div>
+                                <div><strong><%= item.ten_khach_hang %></strong><span>Còn <%= item.days_left %> ngày · Kỷ niệm ngày thành lập</span></div>
+                            </div>
+                        <% }) %>
+                        <% birthdaysUpcoming.forEach(item => { %>
+                            <div class="notification-item">
+                                <div class="notification-item-icon"><i class="fa-solid fa-cake-candles"></i></div>
+                                <div><strong><%= item.ho_ten %></strong><span>Còn <%= item.days_left %> ngày · <%= item.ten_khach_hang || 'Chưa có doanh nghiệp' %></span></div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<% if (eventsToday.length > 0) { %>
+    <div class="celebration-ticker" role="status">
+        <div class="celebration-ticker-track">
+            <% eventsToday.forEach(event => { %>
+                <span>
+                    <i class="fa-solid fa-star me-2"></i>
+                    Chúc mừng <strong><%= event.title %></strong>
+                    <%= event.type === 'vip' ? 'có sinh nhật hôm nay' : 'kỷ niệm ngày thành lập hôm nay' %>!
+                </span>
+            <% }) %>
+        </div>
+    </div>
+    <div class="celebration-effects" id="celebrationEffects" aria-hidden="true"></div>
+<% } %>
+
+<main class="container-fluid px-lg-4 py-4">
+    <section class="dashboard-heading">
+        <div>
+            <h1>Sự kiện sắp tới</h1>
+        </div>
+    </section>
+
+    <div class="monthly-grid">
+        <section class="dashboard-panel">
+            <header class="panel-header">
+                <div>
+                    <span class="eyebrow panel-eyebrow"><i class="fa-solid fa-building"></i>Tổ chức</span>
+                    <h2>Ngày thành lập</h2>
+                </div>
+                <span class="panel-count"><%= totalKhachHang %> tổ chức</span>
+            </header>
+            <div class="monthly-list">
+                <% if (danhSachKhachHang.length === 0) { %>
+                    <div class="empty-state">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        Không có tổ chức kỷ niệm ngày thành lập trong 7 ngày tới.
+                    </div>
+                <% } %>
+                <% danhSachKhachHang.forEach(item => { %>
+                    <article class="monthly-item <%= item.la_hom_nay ? 'today' : '' %>">
+                        <div class="event-date">
+                            <strong><%= eventDay(item.next_anniversary) %></strong>
+                            <span>Tháng <%= eventMonth(item.next_anniversary) %></span>
+                        </div>
+                        <div class="event-info">
+                            <strong><%= item.ten_khach_hang %></strong>
+                            <span>Ngày thành lập: <%= formatDateValue(item.ngay_thanh_lap) %></span>
+                            <span>Cán bộ quản lý: <%= item.can_bo_cham_soc || '---' %></span>
+                            <% if (item.la_hom_nay) { %><small>Hôm nay</small><% } %>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        </section>
+
+        <section class="dashboard-panel">
+            <header class="panel-header">
+                <div>
+                    <span class="eyebrow panel-eyebrow"><i class="fa-solid fa-cake-candles"></i>Cá nhân</span>
+                    <h2>Sinh nhật</h2>
+                </div>
+                <span class="panel-count"><%= totalVip %> cá nhân</span>
+            </header>
+            <div class="monthly-list">
+                <% if (danhSachVip.length === 0) { %>
+                    <div class="empty-state">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        Không có cá nhân sinh nhật trong 7 ngày tới.
+                    </div>
+                <% } %>
+                <% danhSachVip.forEach(item => { %>
+                    <article class="monthly-item <%= item.la_hom_nay ? 'today' : '' %>">
+                        <div class="event-date vip">
+                            <strong><%= eventDay(item.next_birthday) %></strong>
+                            <span>Tháng <%= eventMonth(item.next_birthday) %></span>
+                        </div>
+                        <div class="event-info">
+                            <strong><%= item.ho_ten %></strong>
+                            <span><%= item.ten_chuc_vu || 'Chưa cập nhật chức vụ' %> · <%= item.ten_khach_hang || 'Chưa có doanh nghiệp' %></span>
+                            <span>Sinh nhật: <%= formatDateValue(item.ngay_sinh) %><% if (item.so_dien_thoai) { %> · <%= item.so_dien_thoai %><% } %></span>
+                            <% if (item.la_hom_nay) { %><small>Sinh nhật hôm nay</small><% } %>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        </section>
+    </div>
+
+</main>
+
+<script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

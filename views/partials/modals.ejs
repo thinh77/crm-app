@@ -1,0 +1,297 @@
+<!-- MODAL XÓA DOANH NGHIỆP -->
+<div class="modal fade" id="modalXoa" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Xác nhận xóa</h5>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-1">Bạn có chắc chắn muốn xóa không?</p>
+                <p class="text-danger fw-bold" id="tenCanXoa"></p>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" id="btnHuyModalKH">Hủy bỏ</button>
+                <a id="linkXacNhanXoa" href="#" class="btn btn-danger fw-bold">Đồng ý</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL XÓA VIP -->
+<div class="modal fade" id="modalXoaVip" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-triangle-exclamation me-2"></i>Xác nhận xóa</h5>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-1">Bạn có chắc chắn muốn xóa nhân sự này?</p>
+                <p class="text-danger fw-bold" id="tenVipCanXoa"></p>
+            </div>
+            <div class="modal-footer bg-light border-0">
+                <button type="button" class="btn btn-secondary" id="btnHuyModalVip">Hủy bỏ</button>
+                <a id="linkXacNhanXoaVip" href="#" class="btn btn-danger fw-bold">Đồng ý</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL IMPORT EXCEL ===== -->
+<div class="modal fade" id="modalImport" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header" style="background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-file-import me-2"></i>Import Khách Hàng Từ Excel
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+
+                <!-- BƯỚC 1: CHỌN FILE -->
+                <div id="importStep1">
+                    <div class="mb-3 p-3" style="background:var(--surface);border-radius:var(--radius);border:2px dashed var(--border);" id="dropZone">
+                        <div class="text-center py-3">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size:2.5rem;color:var(--primary);margin-bottom:12px;display:block;"></i>
+                            <div class="fw-bold mb-1" style="color:var(--text-dark);">Kéo thả file Excel vào đây</div>
+                            <div class="text-muted small mb-3">hoặc</div>
+                            <label class="btn btn-dark fw-bold px-4" style="cursor:pointer;">
+                                <i class="fa-solid fa-folder-open me-2"></i>Chọn file
+                                <input type="file" id="importFile" accept=".xlsx,.xls" style="display:none;" onchange="previewImport(this)">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Hướng dẫn cột -->
+                    <div class="p-3" style="background:rgba(212,175,55,0.08);border-radius:var(--radius);border:1px solid rgba(212,175,55,0.25);">
+                        <div style="font-size:0.72rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent-dark);margin-bottom:8px;">
+                            <i class="fa-solid fa-circle-info me-1"></i>Cấu trúc file Excel yêu cầu
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm mb-0" style="font-size:0.75rem;">
+                                <thead>
+                                    <tr style="background:rgba(140,29,64,0.07);">
+                                        <th>Mã KH</th><th>Tên KH</th><th>Ngày thành lập</th>
+                                        <th>Tên lãnh đạo</th><th>Ngày sinh lãnh đạo</th><th>SĐT lãnh đạo</th>
+                                        <th>Tên kế toán</th><th>Ngày sinh kế toán</th><th>SĐT kế toán</th>
+                                        <th>Cán bộ quản lý</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="text-muted">
+                                        <td>KH001</td><td>Cty ABC</td><td>01/01/2000</td>
+                                        <td>Nguyễn A</td><td>01/01/1980</td><td>0901...</td>
+                                        <td>Trần B</td><td>01/01/1985</td><td>0902...</td>
+                                        <td>Lê C</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BƯỚC 2: KẾT QUẢ IMPORT -->
+                <div id="importStep2" style="display:none;">
+                    <div class="d-flex gap-3 mb-3 flex-wrap">
+                        <div class="flex-fill p-3 text-center" style="background:rgba(26,138,86,0.08);border-radius:var(--radius);border:1px solid rgba(26,138,86,0.2);">
+                            <div style="font-size:1.8rem;font-weight:800;color:#1a8a56;" id="importCountMoi">0</div>
+                            <div style="font-size:0.72rem;font-weight:700;color:#1a8a56;">Thêm mới</div>
+                        </div>
+                        <div class="flex-fill p-3 text-center" style="background:rgba(37,99,235,0.08);border-radius:var(--radius);border:1px solid rgba(37,99,235,0.2);">
+                            <div style="font-size:1.8rem;font-weight:800;color:#2563EB;" id="importCountCapNhat">0</div>
+                            <div style="font-size:0.72rem;font-weight:700;color:#2563EB;">Cập nhật</div>
+                        </div>
+                        <div class="flex-fill p-3 text-center" style="background:rgba(140,29,64,0.08);border-radius:var(--radius);border:1px solid rgba(140,29,64,0.2);">
+                            <div style="font-size:1.8rem;font-weight:800;color:var(--primary);" id="importCountLoi">0</div>
+                            <div style="font-size:0.72rem;font-weight:700;color:var(--primary);">Lỗi</div>
+                        </div>
+                    </div>
+
+                    <!-- Chi tiết từng dòng -->
+                    <div style="max-height:260px;overflow-y:auto;">
+                        <table class="table table-sm align-middle mb-0" id="importDetailTable">
+                            <thead style="position:sticky;top:0;">
+                                <tr style="background:var(--surface);">
+                                    <th style="font-size:0.7rem;">Dòng</th>
+                                    <th style="font-size:0.7rem;">Mã KH</th>
+                                    <th style="font-size:0.7rem;">Tên KH</th>
+                                    <th style="font-size:0.7rem;">Kết quả</th>
+                                </tr>
+                            </thead>
+                            <tbody id="importDetailBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- LOADING -->
+                <div id="importLoading" style="display:none;text-align:center;padding:40px;">
+                    <div class="spinner-border" style="color:var(--primary);width:3rem;height:3rem;" role="status"></div>
+                    <div class="mt-3 fw-bold" style="color:var(--text-mid);">Đang xử lý file...</div>
+                </div>
+
+            </div>
+            <div class="modal-footer" style="background:var(--surface);border-top:1px solid var(--border);">
+                <span id="importFileName" class="text-muted small me-auto fst-italic"></span>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-dark fw-bold px-4" id="btnImport" onclick="thucHienImport()" style="display:none;">
+                    <i class="fa-solid fa-upload me-2"></i>Import ngay
+                </button>
+                <button type="button" class="btn btn-outline-success fw-bold px-4" id="btnImportDone" onclick="location.reload()" style="display:none;">
+                    <i class="fa-solid fa-rotate me-2"></i>Tải lại trang
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========== MODAL THÊM KHÁCH HÀNG ========== -->
+<div id="addCustomerModalBackdrop" class="modal-backdrop-custom" onclick="dongFormAddCustomerIfBackdrop(event)">
+    <div class="modal-content-custom customer-add-modal" onclick="event.stopPropagation()">
+        <!-- Header -->
+        <div class="modal-header-custom">
+            <h5>
+                <i class="fa-solid fa-user-plus" style="color: var(--primary);"></i>
+                Thêm Khách Hàng Mới
+            </h5>
+            <button type="button" class="modal-close-btn" onclick="dongFormAddCustomer()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <!-- Body -->
+        <div class="modal-body-custom">
+            <form action="/khach-hang/add-all" method="POST" id="formAddAll">
+                <!-- PHẦN 1: THÔNG TIN DOANH NGHIỆP -->
+                <div class="section-box mb-3">
+                    <div class="section-box-title">
+                        <i class="fa-solid fa-building-columns"></i>
+                        Thông Tin khách hàng
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-12">
+                            <label class="form-label">Tên Khách Hàng <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="ten_khach_hang" required
+                                   placeholder="Ví dụ: Công ty TNHH XYZ hoặc Trường TH Chu Văn An">
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label">Ngày Thành Lập <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" name="ngay_thanh_lap" required>
+                    </div>
+                </div>
+
+                <div class="section-box mb-3 vip-block">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="vip-block-header">
+                            <span class="badge bg-primary me-1">1</span> Thông tin lãnh đạo
+                        </span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label">Họ và tên lãnh đạo <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="leader_ho_ten" required placeholder="Ví dụ: Nguyễn Văn A">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Ngày sinh lãnh đạo <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="leader_ngay_sinh" required oninput="kiemTraNgaySinh(this)">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Số điện thoại lãnh đạo <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="leader_so_dien_thoai" required
+                                   placeholder="Ví dụ: 0912345678" maxlength="10" oninput="kiemTraSoDienThoai(this)">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-box mb-3 vip-block">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="vip-block-header">
+                            <span class="badge bg-primary me-1">2</span> Thông tin kế toán
+                        </span>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-12">
+                            <label class="form-label">Họ và tên kế toán <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="accountant_ho_ten" required placeholder="Ví dụ: Trần Thị B">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Ngày sinh kế toán <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="accountant_ngay_sinh" required oninput="kiemTraNgaySinh(this)">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Số điện thoại kế toán <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="accountant_so_dien_thoai" required
+                                   placeholder="Ví dụ: 0987112233" maxlength="10" oninput="kiemTraSoDienThoai(this)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="modal-footer-custom">
+                    <button type="reset" class="btn btn-outline-secondary fw-bold" onclick="resetForm()">
+                        <i class="fa-solid fa-xmark me-1"></i>Hủy bỏ
+                    </button>
+                    <button type="submit" class="btn btn-dark fw-bold">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>Lưu khách hàng
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ========== MODAL CẬP NHẬT KHÁCH HÀNG THEO DÒNG ========== -->
+<div id="editCustomerFullModalBackdrop" class="modal-backdrop-custom" onclick="dongFormEditCustomerIfBackdrop(event)">
+    <div class="modal-content-custom customer-edit-full-modal" onclick="event.stopPropagation()">
+        <div class="modal-header-custom">
+            <div>
+                <h5>
+                    <i class="fa-solid fa-circle" style="font-size:0.65rem;color:var(--primary);"></i>
+                    Cập Nhật Thông Tin Khách Hàng
+                </h5>
+            </div>
+            <button type="button" class="modal-close-btn" onclick="dongFormEditCustomer()">
+                <i class="fa-solid fa-times"></i>
+            </button>
+        </div>
+
+        <div class="modal-body-custom">
+            <form action="/khach-hang/update-full" method="POST" id="formEditCustomerFull">
+                <input type="hidden" name="id" id="editFullCustomerId">
+
+                <div class="section-box edit-full-section mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Mã khách hàng <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="ma_kh" id="editFullMaKh" required>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Tên khách hàng <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="ten_khach_hang" id="editFullTenKhachHang" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Cán bộ quản lý <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="can_bo_quan_ly" id="editFullCanBoQuanLy" maxlength="100" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Ngày thành lập <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" name="ngay_thanh_lap" id="editFullNgayThanhLap" required>
+                            <div class="form-text">Định dạng kỷ niệm ngày thành lập doanh nghiệp</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="editFullVipContainer"></div>
+
+                <div class="modal-footer-custom edit-full-footer">
+                    <button type="button" class="btn btn-outline-secondary fw-bold" onclick="dongFormEditCustomer()">
+                        Hủy bỏ
+                    </button>
+                    <button type="submit" class="btn btn-dark fw-bold">
+                        <i class="fa-solid fa-floppy-disk me-1"></i>Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

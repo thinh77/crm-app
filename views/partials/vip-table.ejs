@@ -1,0 +1,202 @@
+<% const makePageUrl=(targetPage, targetLimit=limit)=> {
+    const query = [`page=${targetPage}`, `limit=${targetLimit}`];
+    if (keyword) query.push(`keyword=${encodeURIComponent(keyword)}`);
+    return `/khach-hang?${query.join('&')}`;
+    };
+    const toLocalDate = value => {
+    if (!value) return null;
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? null : date;
+    };
+    const padDatePart = value => String(value).padStart(2, '0');
+    const formatDate = value => {
+    const date = toLocalDate(value);
+    return date ? `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}` : '---';
+    };
+    const isoDate = value => {
+    const date = toLocalDate(value);
+    return date
+    ? `${date.getFullYear()}-${padDatePart(date.getMonth() + 1)}-${padDatePart(date.getDate())}`
+    : '';
+    };
+    const attr = value => String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;' ) .replace( />/g, '&gt;');
+    const safeJson = value => JSON.stringify(value).replace(/</g, '\\u003c' ); %>
+
+    <% function renderVipList(vipList, customer) { %>
+        <% if (vipList.length===0) { %>
+            <span class="vip-empty">---</span>
+            <% } %>
+                <% vipList.forEach(vip=> { %>
+                    <article id="vip-view-<%= vip.id %>" class="vip-card vip-compact-card"
+                        data-ngaysinh="<%= isoDate(vip.ngay_sinh) %>" data-vip-id="<%= vip.id %>"
+                        data-vip-ho-ten="<%= attr(vip.ho_ten) %>" data-vip-email=""
+                        data-vip-so-dien-thoai="<%= attr(vip.so_dien_thoai) %>"
+                        data-vip-chuc-vu-id="<%= vip.chuc_vu_id || '' %>" data-vip-ghi-chu="<%= attr(vip.ghi_chu) %>"
+                        data-vip-khach-hang-id="<%= customer.id %>"
+                        data-vip-ten-khach-hang="<%= attr(customer.ten_khach_hang) %>"
+                        data-vip-ngay-sinh="<%= isoDate(vip.ngay_sinh) %>"
+                        data-vip-ngay-thanh-lap="<%= isoDate(customer.ngay_thanh_lap) %>">
+                        <span class="vip-card-name">
+                            <% if (vip.nhom_hien_thi==='lanh_dao' ) { %>
+                                <i class="fa-solid fa-user-tie vip-role-icon vip-role-icon-leader"
+                                    aria-hidden="true"></i>
+                                <% } else if (vip.nhom_hien_thi==='ke_toan' ) { %>
+                                    <i class="fa-solid fa-calculator vip-role-icon vip-role-icon-accounting"
+                                        aria-hidden="true"></i>
+                                    <% } %>
+                                        <%= vip.ho_ten %>
+                        </span>
+                        <span class="vip-card-detail vip-birth-date">
+                            <i class="fa-regular fa-calendar"></i>
+                            SN: <%= formatDate(vip.ngay_sinh) %>
+                        </span>
+                        <span class="vip-card-detail">
+                            <i class="fa-solid fa-phone"></i>
+                            <%= vip.so_dien_thoai || '---' %>
+                        </span>
+                    </article>
+                    <% }) %>
+                        <% } %>
+
+                            <div class="table-responsive vip-company-table-wrap">
+                                <table class="table align-middle mb-0 vip-company-table" id="tableVip">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã số</th>
+                                            <th>Tên khách hàng / Cơ quan</th>
+                                            <th>Thành lập</th>
+                                            <th>Lãnh đạo</th>
+                                            <th>Kế toán</th>
+                                            <th>Cán bộ chăm sóc</th>
+                                            <th class="text-center">Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% if (listKhachHangGrouped.length===0) { %>
+                                            <tr>
+                                                <td colspan="7" class="text-center py-5 text-muted">
+                                                    Không tìm thấy khách hàng hoặc nhân sự VIP phù hợp.
+                                                </td>
+                                            </tr>
+                                            <% } %>
+
+                                                <% listKhachHangGrouped.forEach(kh=> {
+                                                    const lanhDao = kh.ds_vip.filter(vip => vip.nhom_hien_thi ===
+                                                    'lanh_dao');
+                                                    const keToan = kh.ds_vip.filter(vip => vip.nhom_hien_thi ===
+                                                    'ke_toan');
+                                                    const editCustomerData = {
+                                                    id: kh.id,
+                                                    ma_kh: kh.ma_kh || `KH${String(kh.id).padStart(3, '0')}`,
+                                                    ten_khach_hang: kh.ten_khach_hang || '',
+                                                    ngay_thanh_lap: isoDate(kh.ngay_thanh_lap),
+                                                    can_bo_quan_ly: kh.can_bo_cham_soc || '',
+                                                    ds_vip: kh.ds_vip.map(vip => ({
+                                                    id: vip.id,
+                                                    ho_ten: vip.ho_ten || '',
+                                                    chuc_vu_id: vip.chuc_vu_id || '',
+                                                    ngay_sinh: isoDate(vip.ngay_sinh),
+                                                    so_dien_thoai: vip.so_dien_thoai || ''
+                                                    }))
+                                                    };
+                                                    %>
+                                                    <tr id="customer-view-<%= kh.id %>" class="vip-company-row"
+                                                        data-customer-id="<%= kh.id %>"
+                                                        data-customer-name="<%= attr(kh.ten_khach_hang) %>">
+                                                        <td class="customer-code">
+                                                            <%= kh.ma_kh || `KH${String(kh.id).padStart(3, '0' )}` %>
+                                                        </td>
+                                                        <td class="customer-main-cell">
+                                                            <div class="customer-name">
+                                                                <%= kh.ten_khach_hang %>
+                                                            </div>
+                                                        </td>
+                                                        <td class="customer-date"
+                                                            data-ngaythanhlap="<%= isoDate(kh.ngay_thanh_lap) %>">
+                                                            <span>
+                                                                <%= formatDate(kh.ngay_thanh_lap) %>
+                                                            </span>
+                                                        </td>
+                                                        <td class="vip-group-cell">
+                                                            <% renderVipList(lanhDao, kh); %>
+                                                        </td>
+                                                        <td class="vip-group-cell">
+                                                            <% renderVipList(keToan, kh); %>
+                                                        </td>
+                                                        <td class="officer-cell">
+                                                            <% if (!kh.can_bo_cham_soc) { %>
+                                                                <span class="vip-empty">---</span>
+                                                                <% } else { %>
+                                                                    <div class="officer-item">
+                                                                        <strong>
+                                                                            <%= kh.can_bo_cham_soc %>
+                                                                        </strong>
+                                                                    </div>
+                                                                    <% } %>
+                                                        </td>
+                                                        <td class="text-center customer-actions">
+                                                            <button type="button"
+                                                                class="customer-action btn-edit-customer-full"
+                                                                data-id="<%= kh.id %>"
+                                                                title="Cập nhật thông tin khách hàng">
+                                                                <i class="fa-solid fa-pen-to-square"></i>
+                                                            </button>
+                                                            <button type="button"
+                                                                class="customer-action danger btn-xoa-kh"
+                                                                data-id="<%= kh.id %>"
+                                                                data-ten="<%= attr(kh.ten_khach_hang) %>"
+                                                                title="Xóa doanh nghiệp">
+                                                                <i class="fa-regular fa-trash-can"></i>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+
+                                                    <script type="application/json"
+                                                        id="customer-edit-data-<%= kh.id %>"><%- safeJson(editCustomerData) %></script>
+                                                    <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <% const rangeStart=totalFilteredKhachHang===0 ? 0 : (page - 1) * limit + 1; const
+                                rangeEnd=Math.min(page * limit, totalFilteredKhachHang); const firstPage=Math.max(1,
+                                Math.min(page - 2, totalPages - 4)); const lastPage=Math.min(totalPages, firstPage + 4);
+                                %>
+                                <div class="pagination-bar">
+                                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                                        <span class="pagination-info">
+                                            Hiển thị <strong>
+                                                <%= rangeStart %>-<%= rangeEnd %>
+                                            </strong>
+                                            trên tổng <strong>
+                                                <%= totalFilteredKhachHang %>
+                                            </strong> khách hàng
+                                        </span>
+                                        <select class="form-select form-select-sm pagination-limit"
+                                            id="paginationLimit">
+                                            <option value="20" <%=limit===20 ? 'selected' : '' %>>20 dòng</option>
+                                            <option value="50" <%=limit===50 ? 'selected' : '' %>>50 dòng</option>
+                                        </select>
+                                    </div>
+                                    <div class="pagination-controls">
+                                        <a class="pagination-link <%= page <= 1 ? 'disabled' : '' %>"
+                                            href="<%= page <= 1 ? '#' : makePageUrl(page - 1) %>"
+                                            aria-label="Trang trước">
+                                            <i class="fa-solid fa-chevron-left"></i>
+                                        </a>
+                                        <% for (let pageNumber=firstPage; pageNumber <=lastPage; pageNumber++) { %>
+                                            <a class="pagination-link <%= pageNumber === page ? 'active' : '' %>"
+                                                href="<%= makePageUrl(pageNumber) %>">
+                                                <%= pageNumber %>
+                                            </a>
+                                            <% } %>
+                                                <a class="pagination-link <%= page >= totalPages ? 'disabled' : '' %>"
+                                                    href="<%= page >= totalPages ? '#' : makePageUrl(page + 1) %>"
+                                                    aria-label="Trang sau">
+                                                    <i class="fa-solid fa-chevron-right"></i>
+                                                </a>
+                                    </div>
+                                </div>
